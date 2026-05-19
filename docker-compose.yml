@@ -1,0 +1,33 @@
+version: '3.4'
+
+services:
+  # Contenedor de la Base de Datos SQL Server
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_persona_db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=TuPasswordSeguro123!
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+
+  # Contenedor de tu Web API de Personas
+  api-persona:
+    image: api-persona:latest
+    container_name: api_persona_container
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      # CAMBIO CLAVE AQUÍ: Se agrega ,1433 al Server para forzar TCP directo
+      - ConnectionStrings__DefaultConnection=Server=sql-server,1433;Database=PersonaDB;User Id=sa;Password=TuPasswordSeguro123!;TrustServerCertificate=True;
+    depends_on:
+      - sql-server
+
+volumes:
+  sql_data:
